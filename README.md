@@ -24,7 +24,7 @@ The goal is simple: preserve the feel of the original NES Tetris while improving
 
 ## Screenshots
 
-<img src="screenshots/game.png" width="800">
+<img src="screenshots/menu.png" width="800">
 
 ## Installation
 
