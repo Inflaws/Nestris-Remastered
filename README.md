@@ -78,16 +78,11 @@ The executable will be generated in:
 build-release/nestris_x86.exe
 ```
 
-## Project Philosophy
-
-Nestris Remastered is not about reinventing Tetris.
-
-It is about preserving a classic experience, improving its usability, and making it accessible on modern computers without losing what made the original special.
 
 ## Credits
 
 - Original project: [Nestris x86](https://github.com/rosskidson/nestris_x86)
-- Remaster and modifications: **Muffins Productions**
+- Remaster and modifications: **Inflaws**
 
 ## License
 
