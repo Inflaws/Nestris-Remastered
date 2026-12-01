@@ -1,0 +1,7 @@
+C:/Users/Дмитрий/nestris_x86/build-release/CMakeFiles/olc.dir
+C:/Users/Дмитрий/nestris_x86/build-release/CMakeFiles/assets_lib.dir
+C:/Users/Дмитрий/nestris_x86/build-release/CMakeFiles/nestris_x86.dir
+C:/Users/Дмитрий/nestris_x86/build-release/CMakeFiles/asset_cpp_gen.dir
+C:/Users/Дмитрий/nestris_x86/build-release/CMakeFiles/testbed.dir
+C:/Users/Дмитрий/nestris_x86/build-release/CMakeFiles/edit_cache.dir
+C:/Users/Дмитрий/nestris_x86/build-release/CMakeFiles/rebuild_cache.dir

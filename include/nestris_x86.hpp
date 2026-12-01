@@ -26,7 +26,7 @@ class NestrisX86 : public olc::PixelGameEngine {
   NestrisX86();
 
   bool OnUserCreate() override;
-
+  bool OnUserDestroy() override;
   bool OnUserUpdate(float fElapsedTime) override;
 
  private:

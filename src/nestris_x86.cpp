@@ -21,6 +21,43 @@
 #include "option.hpp"
 #include "utils/logging.hpp"
 
+#ifdef _WIN32
+#include <windows.h>
+
+static HCURSOR g_blankCursor = nullptr;
+
+static void CreateBlankGameCursor()
+{
+    HWND hwnd = FindWindowA("OLC_PIXEL_GAME_ENGINE", nullptr);
+
+    if (!hwnd)
+        return;
+
+    BYTE andMask[128];
+    BYTE xorMask[128];
+
+    memset(andMask, 0xFF, sizeof(andMask));
+    memset(xorMask, 0x00, sizeof(xorMask));
+
+    g_blankCursor = CreateCursor(
+        GetModuleHandle(nullptr),
+        0, 0,
+        32, 32,
+        andMask,
+        xorMask
+    );
+
+    if (g_blankCursor)
+    {
+        SetClassLongPtr(
+            hwnd,
+            GCLP_HCURSOR,
+            reinterpret_cast<LONG_PTR>(g_blankCursor)
+        );
+    }
+}
+#endif
+
 namespace nestris_x86 {
 
 constexpr int NTSC_frame_ns = static_cast<int>((1.0 / NTSC_FREQUENCY) * 1e9);
@@ -208,23 +245,67 @@ NestrisX86::NestrisX86()
   }
 }
 
-bool NestrisX86::OnUserCreate() {
-  if (ScreenWidth() != 256 || ScreenHeight() != 225) {
-    LOG_ERROR("Screen size must be set to 256x225 for this application.");
-    return false;
-  }
+bool NestrisX86::OnUserCreate()
+{
+    if (ScreenWidth() != 400 || ScreenHeight() != 225)
+    {
+        LOG_ERROR("Screen size must be set to 400x225 for this application.");
+        return false;
+    }
 
-  this->SetPixelMode(olc::Pixel::MASK);
-  frame_end_ = Clock::now() + single_frame_;
-  return true;
+    this->SetPixelMode(olc::Pixel::MASK);
+
+#ifdef _WIN32
+    CreateBlankGameCursor();
+#endif
+
+#ifdef _WIN32
+    while (ShowCursor(FALSE) >= 0) {}
+#endif
+
+    frame_end_ = Clock::now() + single_frame_;
+    return true;
+}
+
+bool NestrisX86::OnUserDestroy()
+{
+    if (active_processor_ == keyboard_config_processor_)
+    {
+        keyboard_key_bindings_ = keyboard_config_processor_->getKeyBindings();
+    }
+    else if (active_processor_ == gamepad_config_processor_)
+    {
+        gamepad_key_bindings_ = gamepad_config_processor_->getKeyBindings();
+    }
+
+    saveConfigToFile(
+        option_menu_processor_->getOptionsAsYaml(),
+        keyBindingsToYaml(keyboard_key_bindings_),
+        keyBindingsToYaml(gamepad_key_bindings_),
+        serializeRegisteredAxesToYaml(gamepad_input_->getRegisteredAxes())
+    );
+
+    return true;
 }
 
 bool NestrisX86::OnUserUpdate(float fElapsedTime) {
+#ifdef _WIN32
+  CURSORINFO cursorInfo{};
+  cursorInfo.cbSize = sizeof(CURSORINFO);
+
+  if (GetCursorInfo(&cursorInfo) && (cursorInfo.flags & CURSOR_SHOWING))
+  {
+      while (ShowCursor(FALSE) >= 0) {}
+  }
+
+  SetCursor(nullptr);
+#endif
+
   const auto key_events = getKeyEvents();
   const auto signal = active_processor_->processFrame(key_events);
   processProgramFlowSignal(signal);
   sleepUntilNextFrame(true);
-  return not(GetKey(olc::Key::Q).bHeld || signal == ProgramFlowSignal::EndProgram);
+  return not(GetKey(olc::Key::ESCAPE).bHeld || signal == ProgramFlowSignal::EndProgram);
 }
 
 TetrisType getGravityOption(const OptionInterface &option) {
@@ -260,18 +341,28 @@ GameOptions menuOptionsToGameOptions(const OptionScreenProcessor::OptionMap &opt
   return options;
 }
 
+
 void NestrisX86::processProgramFlowSignal(const ProgramFlowSignal &signal) {
   if (signal == ProgramFlowSignal::StartGame) {
     auto options = menuOptionsToGameOptions(option_menu_processor_->getOptions());
     options.level = level_menu_processor_->getSelectedLevel();
     single_frame_ = Duration_ns{static_cast<int>((1.0 / options.game_frequency) * 1e9)};
     game_frame_processor_->reset(options);
+
     saveConfigToFile(option_menu_processor_->getOptionsAsYaml(),
                      keyBindingsToYaml(keyboard_key_bindings_),
                      keyBindingsToYaml(gamepad_key_bindings_),
                      serializeRegisteredAxesToYaml(gamepad_input_->getRegisteredAxes()));
+
     active_processor_ = game_frame_processor_;
   } else if (signal == ProgramFlowSignal::LevelSelectorScreen) {
+    if (active_processor_ == option_menu_processor_) {
+      saveConfigToFile(option_menu_processor_->getOptionsAsYaml(),
+                       keyBindingsToYaml(keyboard_key_bindings_),
+                       keyBindingsToYaml(gamepad_key_bindings_),
+                       serializeRegisteredAxesToYaml(gamepad_input_->getRegisteredAxes()));
+    }
+
     active_processor_ = level_menu_processor_;
   } else if (signal == ProgramFlowSignal::OptionsScreen) {
     if (active_processor_ == keyboard_config_processor_) {
@@ -279,6 +370,12 @@ void NestrisX86::processProgramFlowSignal(const ProgramFlowSignal &signal) {
     } else if (active_processor_ == gamepad_config_processor_) {
       gamepad_key_bindings_ = gamepad_config_processor_->getKeyBindings();
     }
+
+    saveConfigToFile(option_menu_processor_->getOptionsAsYaml(),
+                     keyBindingsToYaml(keyboard_key_bindings_),
+                     keyBindingsToYaml(gamepad_key_bindings_),
+                     serializeRegisteredAxesToYaml(gamepad_input_->getRegisteredAxes()));
+
     active_processor_ = option_menu_processor_;
   } else if (signal == ProgramFlowSignal::KeyboardConfigScreen) {
     active_processor_ = keyboard_config_processor_;
@@ -288,6 +385,7 @@ void NestrisX86::processProgramFlowSignal(const ProgramFlowSignal &signal) {
     active_processor_ = level_menu_processor_;
   }
 }
+
 
 void NestrisX86::sleepUntilNextFrame(const bool debug) {
   if (Clock::now() > frame_end_) {

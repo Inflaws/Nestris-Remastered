@@ -1,0 +1,43 @@
+game_options:
+  configure_controller: ""
+  configure_keyboard: ""
+  das_initial_delay_frames: 16
+  das_profile: NTSC
+  das_repeat_delay_frames: 6
+  gravity_mode: NTSC
+  hard_drop: OFF
+  refresh_frequency: 60
+  rng_type: NES
+  show_controls: OFF
+  show_das_meter: OFF
+  statistics_mode: NES
+  wall_kick: ON
+keyboard_bindings:
+  Up: 49
+  Down: 50
+  Left: 51
+  Right: 52
+  Rotate CW  (A): 24
+  Rotate CCW (B): 26
+  Start: 66
+gamepad_bindings:
+  Up: 12
+  Down: 13
+  Left: 10
+  Right: 11
+  Rotate CW  (A): 1
+  Rotate CCW (B): 0
+  Start: 6
+register_analog_axis_as_dbutton:
+  - axis_id: 0
+    idle_val: 0
+    max_val: 32767
+  - axis_id: 0
+    idle_val: 0
+    max_val: -32767
+  - axis_id: 1
+    idle_val: 0
+    max_val: 32767
+  - axis_id: 1
+    idle_val: 0
+    max_val: -32767
