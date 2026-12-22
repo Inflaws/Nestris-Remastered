@@ -51,34 +51,6 @@ Press **ESC** to exit the game.
 - yaml-cpp
 - SDL and SDL_mixer dependencies
 
-### Build Instructions
-
-Clone the repository:
-
-```bash
-git clone --recurse-submodules https://github.com/Inflaws/nestris-remastered.git
-cd nestris-remastered
-```
-
-Configure the Release build:
-
-```bash
-cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
-```
-
-Build the project:
-
-```bash
-cmake --build build-release
-```
-
-The executable will be generated in:
-
-```text
-build-release/nestris_x86.exe
-```
-
-
 ## Credits
 
 - Original project: [Nestris x86](https://github.com/rosskidson/nestris_x86)
